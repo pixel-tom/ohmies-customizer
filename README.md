@@ -1,38 +1,31 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Ohmies Customizer
 
-## Getting Started
+Choose a category, then click a tile or use the arrows to change the current trait. Scroll inside longer lists to see the remaining options. With a tile focused, use the arrow keys, Home, or End. Undo and redo support Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z. The last 50 edits are kept in memory.
 
-First, run the development server:
+Surprise shuffles the background, type, hat, clothes, eyes and mouth. It clears Special and VR. Download saves the look selected at click time as `ohmie.png`. Touch devices can use the system share sheet when file sharing is available.
 
-```bash
+## Local development
+
+Use Node.js 22 or newer. The included source archive omits dependencies. For an isolated installation from the npm lockfile, run the following in the project directory.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The pnpm lockfile also supports `pnpm install --frozen-lockfile` with pnpm 9.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Editing the artwork
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+The originals under `public/` are the source artwork. Each pixel-art layer uses a 24 × 24 grid. The build picks the majority color in each cell to remove specks, then the preview and 2160 × 2160 PNG export both use that cleaned grid. The background and photographic overlays use the full original PNGs on export. The order of the categories in `data.ts` defines the stacking order. Keep Background first and put the default option first in each category. The name `None` marks an empty layer.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The preview and picker share a single static WebP sprite sheet. Backgrounds use the color values in `data.ts`. Page decorations stay outside the exported art. List any new photographic overlays in `photos` in `utils/traits.ts` so they keep their fine details. After editing, adding, removing, or reordering traits, run the checks below and commit the refreshed `assets/traits.webp` with your changes.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```sh
+npm run build:atlas
+npm test
+npm run lint
+npm run build
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The atlas test regenerates the sheet in memory and checks it against the committed pixels. The remaining tests cover layer order, the background swatches, Surprise, reset, and history. Run `npm start` to try the production build after building it.
