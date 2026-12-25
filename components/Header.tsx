@@ -5,7 +5,7 @@ export default function Header() {
     <header className="topbar">
       <div className="brand">
         <Image src="/ohmies-logo.png" width={54} height={46} alt="" unoptimized priority />
-        Ohmies
+        Build a Doge
       </div>
       <nav aria-label="The Doge Capital">
         <a href="https://x.com/thedogecapital" target="_blank" rel="noopener noreferrer" aria-label="The Doge Capital on X">

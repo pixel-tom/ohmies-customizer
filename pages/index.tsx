@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useEffect, useReducer } from "react";
+import Sky from "../components/Sky";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import OhmiePreview from "../components/OhmiePreview";
@@ -24,13 +25,11 @@ export default function Home() {
   return (
     <div className="studio" style={{ backgroundColor: look.Background.color }}>
       <Head>
-        <title>Ohmies Customizer · The Doge Capital</title>
+        <title>Build a Doge · The Doge Capital</title>
         <meta name="description" content="Pick your favorite Ohmie, mix and match pixel art traits, and save a full-resolution PNG." />
         <link rel="preload" href={atlas.src} as="image" />
       </Head>
-      <div className="sky" aria-hidden="true">
-        <i className="cloud" /><i className="cloud" /><i className="cloud" />
-      </div>
+      <Sky />
       <Header />
       <main className="workbench">
         <OhmiePreview look={look} onRandomize={() => dispatch(randomLook())} />
