@@ -1,151 +1,111 @@
-import React, { useState, useEffect, useRef } from "react";
-import { CharacterPart } from "../types";
-import Image from "next/image";
-import { vt } from "@/constants/fonts";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { characterParts } from "../data";
+import type { CharacterPart } from "../types";
+import { initialLook, type Category, type History, type Look } from "../utils/traits";
+import { CategoryIcon, Icon } from "./Icons";
+import Layer from "./Layer";
+
+const tabs: Category[] = ["Type", "Hats", "Clothes", "Eyes", "Mouth", "Special", "Vr", "Background"];
+const label = (key: Category) => key === "Vr" ? "VR" : key;
 
 interface Props {
-  parts: CharacterPart[];
-  selected: number;
-  onSelect: (id: number) => void;
+  history: History;
+  onChange: (action: Look | "undo" | "redo") => void;
 }
 
-const OhmieTraitSelector: React.FC<Props> = ({ parts, selected, onSelect }) => {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const selectorRef = useRef<HTMLDivElement>(null);
+function Thumbnail({ category, part }: { category: Category; part: CharacterPart }) {
+  if (part.name === "None") return <Icon name="none" />;
+  return (
+    <span className={`thumbnail ${category}`} style={{ backgroundColor: part.color }}>
+      {category !== "Background" && category !== "Type" && (
+        <span className="model"><Layer part={initialLook.Type} /></span>
+      )}
+      {category !== "Background" && <Layer part={part} />}
+    </span>
+  );
+}
 
-  const selectedPart = parts.find((part) => part.id === selected);
+export default function OhmieTraitSelector({ history, onChange }: Props) {
+  const [category, setCategory] = useState<Category>("Type");
+  const grid = useRef<HTMLDivElement>(null);
+  const look = history.present;
+  const parts = characterParts[category];
+  const current = parts.indexOf(look[category]);
 
+  // Reveal shuffled or restored selections without scrolling the whole page.
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (selectorRef.current && !selectorRef.current.contains(target)) {
-        setActiveIndex(null);
-      }
-    };
-
-    window.addEventListener("click", handleClickOutside);
-
-    return () => {
-      window.removeEventListener("click", handleClickOutside);
-    };
-  }, []);
-
-  const setIsOpen = (index: number | null) => {
-    setActiveIndex((prevIndex) => (prevIndex === index ? null : index));
-  };
-
-  const calculateDropdownPosition = (): string => {
-    if (selectorRef.current) {
-      const rect = selectorRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      const dropdownHeight = 260;
-
-      if (spaceBelow >= dropdownHeight || spaceBelow >= spaceAbove) {
-        return "origin-top-right";
-      } else if (spaceAbove >= dropdownHeight) {
-        return "origin-bottom-right";
-      } else {
-        const spaceAbovePercentage = spaceAbove / window.innerHeight;
-        const spaceBelowPercentage = spaceBelow / window.innerHeight;
-
-        return spaceAbovePercentage > spaceBelowPercentage
-          ? "origin-bottom-right"
-          : "origin-top-right";
-      }
+    const list = grid.current!;
+    const tile = list.children[current] as HTMLElement;
+    if (tile.offsetTop < list.scrollTop) list.scrollTop = tile.offsetTop;
+    else if (tile.offsetTop + tile.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = tile.offsetTop + tile.offsetHeight - list.clientHeight;
     }
-    return "origin-top-right";
-  };
+  }, [category, current]);
 
-  const dropdownPosition = calculateDropdownPosition();
+  function step(delta: number, focus = false) {
+    const index = (current + (delta % parts.length) + parts.length) % parts.length;
+    onChange({ ...look, [category]: parts[index] });
+    if (focus) (grid.current!.children[index] as HTMLElement).focus({ preventScroll: true });
+  }
+
+  function navigate(event: KeyboardEvent) {
+    const verticalStep = parts.length <= 5 ? 1 : 5;
+    const moves: Record<string, number> = {
+      ArrowLeft: -1, ArrowRight: 1, ArrowUp: -verticalStep, ArrowDown: verticalStep,
+      Home: -current, End: parts.length - current - 1,
+    };
+    if (event.key in moves) {
+      event.preventDefault();
+      step(moves[event.key], true);
+    }
+  }
 
   return (
-    <div className={`relative inline-block text-left w-full ${vt.className}`}>
-      <div className="w-full shadow-md shadow-gray-400/10" ref={selectorRef}>
-        <button
-          type="button"
-          onClick={() => setIsOpen(selected)}
-          className="inline-flex justify-between w-full h-14 overflow-hidden rounded-md border border-1 border-gray-300 px-3 py-2 bg-[#f5f5f5]/60 text-lg text-gray-600 hover:bg-[#ebebeb] hover:border-[#a7a7a7] focus:outline-none shadow-inner"
-        >
-          <div className="flex items-center my-auto">
-            {selectedPart && (
-              <div>
-                <Image
-                  src={selectedPart.image}
-                  alt={selectedPart.name}
-                  width={40}
-                  height={40}
-                />
-              </div>
-            )}
-            <div className="flex flex-col ml-4 w-16 h-full overflow-hidden my-auto">
-              <span className="text-left h-7 text-gray-600">
-                {selectedPart ? selectedPart.name : "Select part"}
-              </span>
-            </div>
-          </div>
-          <div className="my-auto">
-            <svg
-              className="h-4 w-4 m-1 ml-4 text-gray-400"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </div>
+    <section className="picker" aria-label="Customize your Ohmie">
+      <div className="toolbar">
+        <h1>Customize</h1>
+        <button aria-label="Undo" title="Undo" disabled={!history.past.length} onClick={() => onChange("undo")}>
+          <Icon name="undo" />
         </button>
+        <button aria-label="Redo" title="Redo" disabled={!history.future.length} onClick={() => onChange("redo")}>
+          <Icon name="redo" />
+        </button>
+        <button className="reset" onClick={() => onChange(initialLook)}><Icon name="reset" /> Reset</button>
       </div>
-      {activeIndex !== null && activeIndex === selected && (
-        <div
-          className={`absolute ${dropdownPosition} mt-1 max-h-48 w-full overflow-x-auto overflow-y-scroll rounded-md shadow-md bg-[#f5f5f5] ring-1 ring-black ring-opacity-5 focus:outline-none z-10`}
-        >
-          <div
-            className="grid grid-cols-1 border border-gray-300 rounded-md"
-            role="menu"
-            aria-orientation="vertical"
-            aria-labelledby="options-menu"
-          >
-            {parts.map((part) => (
-              <div
-                key={part.id}
-                onClick={() => {
-                  onSelect(part.id);
-                  setIsOpen(null);
-                }}
-                className={`flex items-center gap-2 cursor-pointer border-b border-gray-300 hover:bg-[#e6e6e6] transition duration-150 ease-in-out p-2`}
-                role="menuitem"
-              >
-                <Image
-                  src={part.image}
-                  alt={part.name}
-                  width={35}
-                  height={35}
-                  className=""
-                />
-                <span className="text-gray-500">{part.name}</span>
-              </div>
-            ))}
-          </div>
+      <div className="categories" role="group" aria-label="Trait categories">
+        {tabs.map(key => (
+          <button key={key} aria-pressed={category === key} onClick={() => setCategory(key)}
+            title={label(key)} aria-label={label(key)}>
+            <CategoryIcon category={key} />
+            <span>{key === "Background" ? "BG" : label(key)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="selection">
+        <h2 id="category">{label(category)}{parts.length > 10 &&
+          <small>{current + 1} / {parts.length}</small>}
+        </h2>
+        <div className="stepper">
+          <button aria-label={`Previous ${label(category)}`} onClick={() => step(-1)}>
+            <Icon name="left" />
+          </button>
+          <span aria-live="polite">{look[category].name}</span>
+          <button aria-label={`Next ${label(category)}`} onClick={() => step(1)}>
+            <Icon name="right" />
+          </button>
         </div>
-      )}
-    </div>
+      </div>
+      <div key={category} ref={grid} className={parts.length > 10 ? "options scrollable" : "options"} role="radiogroup"
+        aria-labelledby="category" onKeyDown={navigate}>
+        {parts.map((part, index) => (
+          <button key={part.id} className="option" role="radio" aria-checked={current === index}
+            tabIndex={current === index ? 0 : -1} aria-label={part.name} title={part.name}
+            onClick={() => onChange({ ...look, [category]: part })}>
+            <Thumbnail part={part} category={category} />
+            {current === index && <span className="check"><Icon name="check" /></span>}
+          </button>
+        ))}
+      </div>
+    </section>
   );
-};
-
-const MemoizedOhmieTraitSelector = React.memo(
-  OhmieTraitSelector,
-  (prevProps, nextProps) => {
-    return (
-      prevProps.selected === nextProps.selected &&
-      prevProps.parts === nextProps.parts
-    );
-  }
-);
-
-export default MemoizedOhmieTraitSelector;
+}

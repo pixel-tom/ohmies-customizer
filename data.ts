@@ -3,13 +3,13 @@ import { CharacterParts } from './types';
 
 export const characterParts: CharacterParts = {
   Background: [
-    { id: 0, name: 'Blue', image: '/background/blue.png' },
-    { id: 1, name: 'Green', image: '/background/green.png' },
-    { id: 2, name: 'Orange', image: '/background/orange.png' },
-    { id: 3, name: 'Purple', image: '/background/purple.png' },
-    { id: 4, name: 'Red', image: '/background/red.png' },
-    { id: 5, name: 'Yellow', image: '/background/yellow.png' },
-    { id: 6, name: 'BTC Orange', image: '/background/btc-orange.png' },
+    { id: 0, name: 'Blue', image: '/background/blue.png', color: "#e4e8f4" },
+    { id: 1, name: 'Green', image: '/background/green.png', color: "#a4d6b0" },
+    { id: 2, name: 'Orange', image: '/background/orange.png', color: "#f7c091" },
+    { id: 3, name: 'Purple', image: '/background/purple.png', color: "#c5afd4" },
+    { id: 4, name: 'Red', image: '/background/red.png', color: "#f599af" },
+    { id: 5, name: 'Yellow', image: '/background/yellow.png', color: "#f0ecac" },
+    { id: 6, name: 'BTC Orange', image: '/background/btc-orange.png', color: "#f89613" },
   ],
   Type: [
     { id: 0, name: 'Alien', image: '/type/alien.png' },
