@@ -32,6 +32,7 @@ button svg { flex-shrink: 0; }
 }
 
 .sky {
+  --cloud-base: clamp(150px, 17vw, 300px);
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -41,15 +42,30 @@ button svg { flex-shrink: 0; }
 
 .cloud {
   position: absolute;
-  width: clamp(140px, 15vw, 270px);
-  aspect-ratio: 4;
-  background: #ffffff84;
-  clip-path: polygon(0 100%,0 75%,10% 75%,10% 50%,21% 50%,21% 25%,33% 25%,33% 0,53% 0,53% 25%,60% 25%,60% 50%,79% 50%,79% 75%,93% 75%,93% 100%);
+  width: calc(var(--cloud-base) * var(--size));
+  opacity: .28;
+  pointer-events: none;
 }
 
-.cloud:first-child { top: 20%; left: -2%; }
-.cloud:nth-child(2) { right: -3%; bottom: 14%; transform: scaleX(-1); }
-.cloud:nth-child(3) { width: 9vw; right: 11%; top: 14%; }
+.west { top: 16%; left: -4%; --size: 1.24; }
+.east { right: -4%; bottom: 8%; --size: 1.15; }
+
+/* Keep travel proportional to the original cloud, even for larger banks. */
+@media (prefers-reduced-motion: no-preference) {
+  .west { animation: bank-drift 17s ease-in-out -5s infinite alternate; }
+  .east { animation: puff-drift 19s ease-in-out -13s infinite alternate; }
+}
+
+@keyframes bank-drift {
+  from { transform: translate(-10%, 3%); }
+  50% { transform: translate(1%, -6%); }
+  to { transform: translate(12%, 1%); }
+}
+@keyframes puff-drift {
+  from { transform: translate(12%, -4%); }
+  50% { transform: translate(0, 5%); }
+  to { transform: translate(-12%, -2%); }
+}
 
 .topbar {
   width: min(1200px, 90%);
@@ -82,18 +98,6 @@ button svg { flex-shrink: 0; }
   align-items: center;
   flex-direction: column;
 }
-
-.sparkles { position: absolute; pointer-events: none; inset: 0; }
-.sparkles i {
-  position: absolute;
-  width: clamp(18px, 2.6vw, 34px);
-  aspect-ratio: 1;
-  clip-path: polygon(40% 0,60% 0,60% 25%,75% 25%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%);
-  background: #fff;
-}
-.sparkles i:first-child { top: 12%; left: 5%; }
-.sparkles i:nth-child(2) { top: 21%; left: 1%; scale: .52; }
-.sparkles i:nth-child(3) { top: 2%; right: 8%; scale: .75; }
 
 .portrait {
   width: min(100%, 480px);
@@ -284,7 +288,7 @@ footer span { margin: 0 4px; }
 
 @media (max-width: 800px) {
   .topbar { padding: 12px 0; }
-  .brand { font-size: 36px; gap: 6px; }
+  .brand { font-size: clamp(29px, 9vw, 36px); gap: 6px; }
   .brand img { width: 40px; height: auto; }
   .topbar nav { gap: 0; }
   .topbar a { width: 40px; }
@@ -317,9 +321,9 @@ footer span { margin: 0 4px; }
   .check { top: 2px; right: 2px; }
   .check svg { width: 10px; height: 10px; }
   footer { font-size: 12px; padding: 20px 0; }
-  .cloud:nth-child(3) { display: none; }
-  .cloud:nth-child(2) { top: 26%; bottom: auto; right: -15%; }
-  .cloud:first-child { top: 12%; left: -14%; }
+  .sky { --cloud-base: clamp(118px, 32vw, 170px); }
+  .west { top: 11%; left: -13%; }
+  .east { top: 28%; bottom: auto; right: -15%; }
 }
 @media (max-width: 440px) {
   .categories { margin-inline: -6px; }
@@ -327,8 +331,6 @@ footer span { margin: 0 4px; }
   .categories button { height: 45px; }
   .categories span { display: none; }
   .categories svg { width: 27px; height: 27px; }
-  .sparkles i:first-child { left: 14%; top: 7%; }
-  .sparkles i:nth-child(2) { left: 9%; top: 20%; }
 }
 @media (max-width: 365px) {
   .picker { --pad: 12px; --gap: 5px; }

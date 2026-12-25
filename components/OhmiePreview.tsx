@@ -41,7 +41,6 @@ export default function OhmiePreview({ look, onRandomize }: Props) {
 
   return (
     <section aria-label="Your Ohmie" className="preview">
-      <div className="sparkles" aria-hidden="true"><i /><i /><i /></div>
       <div ref={portrait} data-preview role="img" aria-label={description} className="portrait">
         {layers.map(key => key !== "Background" && <Layer part={look[key]} key={key} />)}
       </div>
